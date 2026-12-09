@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environments
+.env
+venv/
+.venv/
+env/
+ENV/
+
+# Runtime state (generated — do NOT commit real state)
+data/browser_state.json
+data/posted_ids.json
+
+# Keep traces and schedule tracked (evaluator needs them)
+!data/traces.jsonl
+!data/schedule.csv
+
+# Playwright
+playwright-report/
+test-results/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
