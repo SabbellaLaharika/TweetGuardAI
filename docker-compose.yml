@@ -1,0 +1,38 @@
+services:
+  mock_social:
+    build: ./mock_server
+    container_name: mock_social
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  agent:
+    build: .
+    container_name: tweetguard_agent
+    depends_on:
+      mock_social:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+    environment:
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.openai.com/v1}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-your-openai-api-key-here}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o-mini}
+      - MOCK_SOCIAL_URL=${MOCK_SOCIAL_URL:-http://mock_social:8080}
+      - MOCK_USERNAME=${MOCK_USERNAME:-testuser}
+      - MOCK_PASSWORD=${MOCK_PASSWORD:-testpassword}
+      - CSV_PATH=/app/data/schedule.csv
+      - POSTED_IDS_PATH=/app/data/posted_ids.json
+      - BROWSER_STATE_PATH=/app/data/browser_state.json
+      - TRACES_PATH=/app/data/traces.jsonl
+      - HITL_ENABLED=${HITL_ENABLED:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
